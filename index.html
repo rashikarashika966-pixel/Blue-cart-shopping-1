@@ -1,0 +1,473 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>blue cart shopping</title>
+    
+    <!-- Google Fonts: Poppins -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" integrity="sha512-iecdLmaskl7CVkqkXNQ/ZH/XLlvWZOJyj7Yy7tcenmpD1ypASozpmT/E0iPtmFIB46ZmdtAc9eNBvH0H/ZpiBw==" crossorigin="anonymous" referrerpolicy="no-referrer" />
+
+    <style>
+        :root {
+            --primary-color: #007bff; --secondary-color: #6c757d; --success-color: #28a745;
+            --danger-color: #dc3545; --light-color: #f8f9fa; --dark-color: #343a40;
+            --background-color: #ffffff; --text-color: #212529; --font-family: 'Poppins', sans-serif;
+            --box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1); --border-radius: 8px;
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: var(--font-family); background-color: var(--background-color); color: var(--text-color); padding-top: 60px; padding-bottom: 60px; }
+        .page { display: none; }
+        .page.active { display: block; }
+        .modal { display: none; position: fixed; z-index: 1000; left: 0; top: 0; width: 100%; height: 100%; overflow: auto; background-color: rgba(0,0,0,0.5); align-items: center; justify-content: center; }
+        .modal.active { display: flex; }
+        .modal-content { background-color: #fff; padding: 20px; border-radius: var(--border-radius); box-shadow: var(--box-shadow); width: 90%; max-width: 500px; position: relative; max-height: 90vh; overflow-y: auto; }
+        .close-btn { position: absolute; top: 10px; right: 15px; font-size: 24px; font-weight: bold; cursor: pointer; color: var(--secondary-color); }
+        button, .btn { padding: 10px 15px; border: none; background-color: var(--primary-color); color: white; border-radius: 5px; cursor: pointer; font-family: var(--font-family); font-size: 1rem; transition: background-color 0.3s; }
+        .btn-danger { background-color: var(--danger-color); }
+        .btn-secondary { background-color: var(--secondary-color); }
+        .btn-whatsapp { background-color: #25D366; }
+        input[type="text"], input[type="email"], input[type="password"], textarea, select, input[type="tel"], input[type="number"] { width: 100%; padding: 10px; margin: 8px 0; display: inline-block; border: 1px solid #ccc; border-radius: 4px; box-sizing: border-box; font-family: var(--font-family); }
+        .header { position: fixed; top: 0; left: 0; width: 100%; height: 60px; background-color: #fff; display: flex; justify-content: space-between; align-items: center; padding: 0 20px; box-shadow: var(--box-shadow); z-index: 999; }
+        .header .logo { font-size: 1.5rem; font-weight: 600; color: var(--primary-color); }
+        .header .header-icons { display: flex; align-items: center; gap: 15px; }
+        .header .search-icon { font-size: 1.2rem; cursor: pointer; }
+        #login-status-indicator { width: 10px; height: 10px; background-color: var(--success-color); border-radius: 50%; display: none; }
+        #login-status-indicator.active { display: block; }
+        .bottom-nav { position: fixed; bottom: 0; left: 0; width: 100%; height: 60px; background-color: #fff; display: flex; justify-content: space-around; align-items: center; box-shadow: 0 -2px 5px rgba(0,0,0,0.1); z-index: 999; }
+        .nav-item { display: flex; flex-direction: column; align-items: center; color: var(--secondary-color); text-decoration: none; position: relative; }
+        .nav-item.active { color: var(--primary-color); }
+        .nav-item i { font-size: 1.5rem; }
+        .nav-item span { font-size: 0.7rem; }
+        .badge { position: absolute; top: -5px; right: -10px; background-color: var(--danger-color); color: white; border-radius: 50%; padding: 2px 6px; font-size: 0.7rem; display: none; }
+        .badge.active { display: block; }
+        #home .slider-container { width: 100%; height: 200px; position: relative; overflow: hidden; background: linear-gradient(45deg, #007bff, #00c6ff); margin-bottom: 20px; }
+        .slider { display: flex; transition: transform 0.5s ease-in-out; }
+        .slide { min-width: 100%; height: 200px; }
+        .slide img { width: 100%; height: 100%; object-fit: cover; }
+        .slider-nav { position: absolute; top: 50%; transform: translateY(-50%); background: rgba(0,0,0,0.5); color: white; border: none; padding: 10px; cursor: pointer; z-index: 10; }
+        .prev-slide { left: 10px; }
+        .next-slide { right: 10px; }
+        .categories { display: flex; overflow-x: auto; padding: 10px; gap: 15px; -ms-overflow-style: none; scrollbar-width: none; }
+        .categories::-webkit-scrollbar { display: none; }
+        .category-bubble { display: flex; flex-direction: column; align-items: center; gap: 5px; cursor: pointer; width: 80px; flex-shrink: 0; }
+        .category-bubble img { width: 60px; height: 60px; border-radius: 50%; object-fit: cover; border: 2px solid #eee; transition: border-color 0.3s; }
+        .category-bubble span { font-size: 0.8rem; font-weight: 500; white-space: nowrap; }
+        .category-bubble.active img { border-color: var(--primary-color); transform: scale(1.05); }
+        .category-bubble.active span { color: var(--primary-color); }
+        .product-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 15px; padding: 15px; }
+        .product-card { border: 1px solid #eee; border-radius: var(--border-radius); overflow: hidden; text-align: left; box-shadow: var(--box-shadow); cursor: pointer; display: flex; flex-direction: column; justify-content: space-between; }
+        .product-card img { width: 100%; height: 150px; object-fit: cover; }
+        .product-info { padding: 10px; }
+        .product-info h3 { font-size: 0.9rem; margin-bottom: 5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .product-info .price { color: var(--dark-color); font-weight: bold; font-size: 1.5rem; margin-bottom: 8px; }
+        .page-content { padding: 20px; }
+        .page-content h1 { margin-bottom: 20px; }
+        .cart-item { display: flex; align-items: center; margin-bottom: 15px; padding: 10px; border: 1px solid #eee; border-radius: var(--border-radius); }
+        .cart-item img { width: 80px; height: 80px; object-fit: cover; border-radius: var(--border-radius); margin-right: 15px; }
+        .cart-total { margin-top: 20px; text-align: right; font-size: 1.2rem; font-weight: bold; }
+        .checkout-btn { display: block; width: 100%; margin-top: 20px; padding: 15px; font-size: 1.2rem; }
+        #cart-container, #orders-container { padding: 15px; }
+        .order-card { border: 1px solid #ddd; border-radius: var(--border-radius); padding: 15px; margin-bottom: 15px; box-shadow: var(--box-shadow); }
+        .order-header { display: flex; justify-content: space-between; font-weight: bold; margin-bottom: 10px; }
+        .profile-details, #reseller-info { margin-top: 20px; padding: 15px; border: 1px solid #eee; border-radius: var(--border-radius); background-color: #f8f9fa; }
+        .reseller-price-details { border: 1px solid #ddd; padding: 10px; margin-bottom: 15px; border-radius: 5px; background-color: #f9f9f9; }
+        .reseller-price-details p { display: flex; justify-content: space-between; margin: 5px 0; }
+        .reseller-price-details .margin { font-weight: bold; color: var(--success-color); border-top: 1px solid #ddd; padding-top: 5px; }
+        #payment-method-selector { display: flex; gap: 20px; margin: 15px 0; font-size: 0.9rem; }
+
+        /* --- START: UPDATED SCROLLING BANNER STYLE --- */
+        .scrolling-banner {
+            background-color: white; /* Pink color from the image */
+            color: red;
+            padding: 18px 0;
+            overflow: hidden;
+            white-space: nowrap;
+        }
+        .scrolling-banner p {
+            display: inline-block;
+            padding-left: 100%;
+            animation: scroll-left 20s linear infinite;
+            font-weight: 600;
+            font-size: 1rem;
+        }
+        @keyframes scroll-left { 0% { transform: translateX(0); } 100% { transform: translateX(-100%); } }
+        /* --- END: UPDATED SCROLLING BANNER STYLE --- */
+        
+        /* --- START: NEW STYLES FOR PRODUCT CARD & MODAL --- */
+        .rating-pill { display: inline-flex; align-items: center; background-color: var(--success-color); color: white; padding: 4px 12px; border-radius: 20px; font-weight: 600; font-size: 0.9rem; margin-bottom: 10px; }
+        .rating-pill .star { font-size: 1rem; margin-right: 5px; }
+        .sold-info { display: flex; align-items: center; color: var(--secondary-color); font-size: 0.9rem; }
+        .sold-info span { margin-left: 8px; }
+        .free-delivery { color: var(--success-color); font-weight: 600; font-size: 0.85rem; margin-top: 8px; }
+        .product-detail-layout { display: grid; grid-template-columns: 1fr; gap: 20px; }
+        .product-detail-layout img { width: 100%; border-radius: var(--border-radius); object-fit: cover; }
+        .price-container { display: flex; align-items: baseline; gap: 10px; margin: 1rem 0; }
+        .main-price { font-size: 1.8rem; font-weight: 700; color: var(--primary-color); }
+        .mrp { text-decoration: line-through; color: var(--secondary-color); }
+        .discount { background-color: var(--success-color); color: white; padding: 2px 8px; border-radius: 4px; font-size: 0.8rem; font-weight: 600; }
+        .rating, .sold-count { margin-bottom: 10px; color: var(--secondary-color); font-size: 0.9rem; display: inline-block; margin-right: 15px; }
+        /* --- END: NEW STYLES --- */
+
+    </style>
+</head>
+<body>
+
+    <header class="header">
+        <div class="logo">blue cart shopping</div>
+        <div class="header-icons">
+            <i class="fas fa-search search-icon"></i>
+            <div id="login-status-indicator"></div>
+        </div>
+    </header>
+
+    <main>
+        <section id="home" class="page active">
+            <!-- --- START: SCROLLING BANNER HTML --- -->
+            <div class="scrolling-banner">
+                <p>✨ പുതിയ കളക്ഷനുകൾ! ✨ 50% വരെ കിഴിവ്! ✨</p>
+            </div>
+            <!-- --- END: SCROLLING BANNER HTML --- -->
+            <div class="slider-container">
+                <div class="slider"></div>
+                <button class="slider-nav prev-slide"><i class="fas fa-chevron-left"></i></button>
+                <button class="slider-nav next-slide"><i class="fas fa-chevron-right"></i></button>
+            </div>
+            <div class="categories"></div>
+            <div id="product-grid" class="product-grid"></div>
+        </section>
+        <section id="search" class="page">
+            <div class="page-content">
+                <input type="text" id="search-input" placeholder="Search...">
+                <div id="search-results-grid" class="product-grid"></div>
+            </div>
+        </section>
+        <section id="cart" class="page">
+            <div class="page-content">
+                <h1>Shopping Cart</h1>
+                <div id="cart-container"></div>
+            </div>
+        </section>
+        <section id="orders" class="page">
+            <div class="page-content">
+                <h1>My Orders</h1>
+                <div id="orders-container"></div>
+            </div>
+        </section>
+        <section id="profile" class="page">
+            <div class="page-content">
+                <h1>My Profile</h1>
+                <div class="profile-details">
+                    <p><strong>Email:</strong></p>
+                    <p id="user-profile-email"></p>
+                    <p style="margin-top: 10px;"><strong>Phone:</strong></p>
+                    <p id="user-profile-phone"></p>
+                </div>
+                <div id="reseller-section">
+                    <div id="become-reseller-view">
+                        <h2>Become a Reseller</h2>
+                        <p>Join our reseller program and earn by selling products to your customers!</p>
+                        <button id="become-reseller-btn" class="btn" style="margin-top: 10px;">Register as Reseller</button>
+                    </div>
+                    <div id="reseller-info-view" style="display: none;">
+                        <div id="reseller-info">
+                            <h2>Your Reseller Dashboard</h2>
+                            <p>You can now set your own price on products and order for your customers.</p>
+                            <p>Total Earnings: <strong id="total-earnings" style="color:var(--success-color)">₹0.00</strong></p>
+                        </div>
+                    </div>
+                </div>
+                <button id="logout-btn" class="btn btn-danger" style="margin-top: 20px;">Logout</button>
+            </div>
+        </section>
+    </main>
+
+    <footer class="bottom-nav">
+        <a href="#home" class="nav-item active"><i class="fas fa-home"></i><span>Home</span></a>
+        <a href="#cart" class="nav-item"><i class="fas fa-shopping-cart"></i><span id="cart-badge" class="badge">0</span><span>Cart</span></a>
+        <a href="#orders" class="nav-item"><i class="fas fa-box"></i><span>Orders</span></a>
+        <a href="#profile" class="nav-item" id="profile-nav-btn"><i class="fas fa-user"></i><span>Profile</span></a>
+    </footer>
+
+    <!-- MODALS -->
+    <div id="product-detail-modal" class="modal">
+        <div class="modal-content">
+            <span class="close-btn">&times;</span>
+            <div id="product-detail-content"></div>
+        </div>
+    </div>
+
+    <div id="auth-modal" class="modal">
+        <div class="modal-content">
+            <span class="close-btn">&times;</span>
+            <div id="login-form-container" class="form-container active">
+                <h2>Login</h2>
+                <form id="login-form">
+                    <input type="email" id="login-email" placeholder="Email" required>
+                    <input type="password" id="login-password" placeholder="Password" required>
+                    <button type="submit">Login</button>
+                </form>
+                <a class="toggle-link" id="show-register">No account? Register</a>
+            </div>
+            <div id="register-form-container" class="form-container">
+                <h2>Register</h2>
+                <form id="register-form">
+                    <input type="email" id="register-email" placeholder="Email" required>
+                    <input type="tel" id="register-phone" placeholder="Phone Number" pattern="[0-9]{10}" required title="10-digit phone number">
+                    <input type="password" id="register-password" placeholder="Password (min 6 characters)" required>
+                    <button type="submit">Register</button>
+                </form>
+                <a class="toggle-link" id="show-login">Have an account? Login</a>
+            </div>
+            <div id="auth-error"></div>
+        </div>
+    </div>
+    
+    <div id="shipping-modal" class="modal"> <!-- സാധാരണ യൂസർക്കുള്ള ഷിപ്പിംഗ് മോഡൽ --> </div>
+
+    <div id="reseller-order-modal" class="modal">
+        <div class="modal-content">
+             <span class="close-btn">&times;</span>
+            <h2>Order for Customer</h2>
+            <form id="reseller-order-form">
+                <h4>Customer's Shipping Details</h4>
+                <input type="text" id="customer-shipping-name" placeholder="Customer's Full Name" required>
+                <textarea id="customer-shipping-address" placeholder="House Name, Street, Landmark" rows="3" required></textarea>
+                <input type="tel" id="customer-shipping-phone" placeholder="Customer's Phone Number" pattern="[0-9]{10}" required>
+                <input type="text" id="customer-shipping-pincode" placeholder="Pincode" pattern="[0-9]{6}" required>
+                <input type="text" id="customer-shipping-state" placeholder="State" required>
+                <hr style="margin: 20px 0;">
+                
+                <h4>Price Details</h4>
+                <div class="reseller-price-details">
+                    <p><span>Your Selling Price:</span> <strong id="ro-customer-price">₹0.00</strong></p>
+                    <p><span>Product Price:</span> <strong id="ro-actual-price">₹0.00</strong></p>
+                    <p class="margin"><span>Your Margin:</span> <strong id="ro-margin-price">₹0.00</strong></p>
+                </div>
+
+                <h4>Payment Method</h4>
+                <div id="payment-method-selector">
+                    <label style="display: flex; align-items: center;"><input type="radio" name="payment-method" value="UPI" checked style="width: auto; margin-right: 8px;"> Online Payment</label>
+                    <label style="display: flex; align-items: center;"><input type="radio" name="payment-method" value="COD" style="width: auto; margin-right: 8px;"> Cash on Delivery (COD)</label>
+                </div>
+                <hr>
+
+                <div id="ro-payment-info" style="padding: 10px; border: 1px dashed #ccc; border-radius: 5px; margin-bottom: 20px; background-color: #f8f9fa;">
+                    <p style="text-align: center;"><strong>You have to pay the product price now.</strong></p>
+                    <button type="button" id="reseller-upi-payment-btn" class="btn" style="display: block; text-align: center; margin-top: 10px; width:100%; background-color: #2c3e50;"><i class="fas fa-qrcode"></i> Pay Now: ₹<span id="reseller-payment-amount">0.00</span></button>
+                    <p style="font-size: 0.8rem; text-align: center; margin-top: 15px;">പണമടച്ചതിന് ശേഷം, ഓർഡർ ഉറപ്പിക്കുന്നതിനായി താഴെയുള്ള ബട്ടൺ അമർത്തുക.</p>
+                </div>
+
+                <button type="submit" id="place-reseller-order-btn" style="width: 100%; background-color: var(--success-color);"><i class="fas fa-check-circle"></i> Place Customer's Order</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Firebase SDK -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/9.22.0/firebase-app.js";
+        import { getAuth, onAuthStateChanged, createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut } from "https://www.gstatic.com/firebasejs/9.22.0/firebase-auth.js";
+        import { getDatabase, ref, get, set, onValue, remove, push } from "https://www.gstatic.com/firebasejs/9.22.0/firebase-database.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyA7ujx9787O6yv7TYk4t3SLQlXblL-peTQ",
+            authDomain: "kerala-muslim-matrimony-bc096.firebaseapp.com",
+            databaseURL: "https://kerala-muslim-matrimony-bc096-default-rtdb.firebaseio.com",
+            projectId: "kerala-muslim-matrimony-bc096",
+            storageBucket: "kerala-muslim-matrimony-bc096.firebasestorage.app",
+            messagingSenderId: "107108283825",
+            appId: "1:107108283825:web:6584fd03bdf18266daf990"
+        };
+        
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const db = getDatabase(app);
+        
+        const ADMIN_WHATSAPP_NUMBER = "9526605590"; // <- നിങ്ങളുടെ നമ്പർ ഇവിടെ നൽകുക
+
+        let allProducts = [];
+        let currentUser = null;
+        let userCartRef = null;
+        let isCurrentUserAReseller = false; 
+        
+        const pages = document.querySelectorAll('.page');
+        const navItems = document.querySelectorAll('.nav-item');
+        const modals = document.querySelectorAll('.modal');
+        const searchIcon = document.querySelector('.search-icon');
+        
+        const navigateTo = (hash) => {
+            const cleanHash = hash.split('?')[0] || '#home';
+            const targetPage = document.querySelector(cleanHash);
+            pages.forEach(p => p.classList.remove('active'));
+            (targetPage || document.querySelector('#home')).classList.add('active');
+            navItems.forEach(item => item.classList.toggle('active', item.getAttribute('href') === cleanHash));
+        };
+
+        window.addEventListener('hashchange', () => navigateTo(location.hash));
+        window.addEventListener('DOMContentLoaded', () => { navigateTo(location.hash); initApp(); });
+        
+        searchIcon.addEventListener('click', () => location.hash = '#search');
+        navItems.forEach(item => { if (item.getAttribute('href')) { item.addEventListener('click', (e) => { e.preventDefault(); location.hash = item.getAttribute('href'); }); } });
+        document.getElementById('profile-nav-btn').addEventListener('click', (e) => { e.preventDefault(); if (!currentUser) { openModal(document.getElementById('auth-modal')); } else { location.hash = '#profile'; } });
+        document.getElementById('logout-btn')?.addEventListener('click', () => signOut(auth));
+        const authModal = document.getElementById('auth-modal');
+        const loginFormContainer = document.getElementById('login-form-container');
+        const registerFormContainer = document.getElementById('register-form-container');
+        const authError = document.getElementById('auth-error');
+        document.getElementById('show-register').addEventListener('click', () => { loginFormContainer.classList.remove('active'); registerFormContainer.classList.add('active'); authError.textContent = ''; });
+        document.getElementById('show-login').addEventListener('click', () => { registerFormContainer.classList.remove('active'); loginFormContainer.classList.add('active'); authError.textContent = ''; });
+        document.getElementById('login-form').addEventListener('submit', async (e) => { e.preventDefault(); try { await signInWithEmailAndPassword(auth, document.getElementById('login-email').value, document.getElementById('login-password').value); closeModal(authModal); } catch (error) { authError.textContent = error.message; } });
+        
+        document.getElementById('register-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const email = document.getElementById('register-email').value;
+            const phone = document.getElementById('register-phone').value;
+            const password = document.getElementById('register-password').value;
+            
+            try {
+                const userCredential = await createUserWithEmailAndPassword(auth, email, password);
+                const user = userCredential.user;
+                await set(ref(db, `users/${user.uid}`), {
+                    email: user.email,
+                    phone: phone,
+                    createdAt: Date.now()
+                });
+                closeModal(authModal);
+            } catch (error) {
+                authError.textContent = error.message;
+            }
+        });
+
+        onAuthStateChanged(auth, (user) => {
+            currentUser = user;
+            const profileEmailEl = document.getElementById('user-profile-email');
+            const profilePhoneEl = document.getElementById('user-profile-phone');
+
+            if (user) {
+                document.getElementById('login-status-indicator').classList.add('active');
+                userCartRef = ref(db, `users/${user.uid}/cart`);
+                onValue(ref(db, `users/${user.uid}`), (snapshot) => {
+                    if (snapshot.exists()) {
+                        const userData = snapshot.val();
+                        if (profileEmailEl) profileEmailEl.textContent = userData.email;
+                        if (profilePhoneEl) profilePhoneEl.textContent = userData.phone;
+                    } else {
+                        if (profileEmailEl) profileEmailEl.textContent = user.email;
+                        if (profilePhoneEl) profilePhoneEl.textContent = "Not provided";
+                    }
+                }, { onlyOnce: true });
+                attachFirebaseListeners();
+                fetchOrders();
+                checkIfUserIsReseller();
+            } else {
+                document.getElementById('login-status-indicator').classList.remove('active');
+                userCartRef = null; isCurrentUserAReseller = false;
+                if (profileEmailEl) profileEmailEl.textContent = '';
+                if (profilePhoneEl) profilePhoneEl.textContent = '';
+                updateCartUI({});
+                document.getElementById('become-reseller-view').style.display = 'block';
+                document.getElementById('reseller-info-view').style.display = 'none';
+                if (location.hash === '#profile') location.hash = '#home';
+            }
+        });
+
+        const checkIfUserIsReseller = async () => { if (!currentUser) return; const resellerRef = ref(db, `resellers/${currentUser.uid}`); const snapshot = await get(resellerRef); if (snapshot.exists()) { isCurrentUserAReseller = true; document.getElementById('become-reseller-view').style.display = 'none'; document.getElementById('reseller-info-view').style.display = 'block'; } else { isCurrentUserAReseller = false; document.getElementById('become-reseller-view').style.display = 'block'; document.getElementById('reseller-info-view').style.display = 'none'; } };
+        document.getElementById('become-reseller-btn').addEventListener('click', async () => { if (!currentUser) return; const resellerRef = ref(db, `resellers/${currentUser.uid}`); try { await set(resellerRef, { userId: currentUser.uid, email: currentUser.email, createdAt: Date.now() }); alert(`Congratulations! You are now a reseller.`); checkIfUserIsReseller(); } catch (error) { alert("Something went wrong. Please try again."); } });
+        const getProductImage = (product) => (product.imageUrls && product.imageUrls[0]) || product.imageUrl || 'https://via.placeholder.com/150';
+        
+        const renderProducts = (products, containerId) => {
+            const grid = document.getElementById(containerId);
+            if (grid) {
+                grid.innerHTML = products.length ? products.map(p => `
+                    <div class="product-card" data-product-id="${p.id}">
+                        <img src="${getProductImage(p)}" alt="${p.name}">
+                        <div class="product-info">
+                            <h3>${p.name}</h3>
+                            <p class="price">₹${parseFloat(p.price).toFixed(2)}</p>
+                            <div class="rating-pill">
+                                <span class="star">⭐</span> ${p.rating || '4.1'}
+                            </div>
+                            <div class="sold-info">
+                                🛒 <span>${(p.soldCount || 0).toLocaleString('en-IN')} പേർ വാങ്ങി</span>
+                            </div>
+                            <div class="free-delivery">🚚 Free Delivery</div>
+                        </div>
+                    </div>
+                `).join('') : '<p>No products found.</p>';
+            }
+        };
+
+        const fetchOrders = async () => { if (!currentUser) return; onValue(ref(db, `orders/${currentUser.uid}`), (snapshot) => { const container = document.getElementById('orders-container'); let totalEarnings = 0; if (snapshot.exists()) { const orders = Object.values(snapshot.val()).sort((a, b) => b.date - a.date); container.innerHTML = orders.map(o => { if (o.isResellerOrder && o.status === 'Delivered') { totalEarnings += o.resellerMargin; } const customerPrice = o.customerPrice ? o.customerPrice.toFixed(2) : o.totalAmount.toFixed(2); return `<div class="order-card"><div class="order-header"><span>Order ID: ${o.orderId.slice(-8)}</span><span>${new Date(o.date).toLocaleDateString()}</span></div><p>Customer Price: ₹${customerPrice}</p>${o.isResellerOrder ? `<p style="color:var(--success-color)">Your Earning: ₹${o.resellerMargin.toFixed(2)}</p>` : ''}<p>Payment: <strong>${o.paymentMethod}</strong></p><p>Status: <span>${o.status}</span></p></div>`; }).join(''); document.getElementById('total-earnings').textContent = `₹${totalEarnings.toFixed(2)}`; } else { container.innerHTML = '<p>You have no orders yet.</p>'; document.getElementById('total-earnings').textContent = '₹0.00'; } }); };
+        const initApp = async () => { try { const productsSnapshot = await get(ref(db, 'products')); if (productsSnapshot.exists()) { allProducts = Object.entries(productsSnapshot.val()).map(([id, data]) => ({ id, ...data })); renderProducts(allProducts, 'product-grid'); renderCategories(allProducts); } const sliderSnapshot = await get(ref(db, 'sliderImages')); renderSlider(sliderSnapshot.exists() ? Object.values(sliderSnapshot.val()) : []); } catch (error) { console.error("Initialization error:", error); } };
+        const renderSlider = (sliderImages) => { const slider = document.querySelector('#home .slider'); if (sliderImages && sliderImages.length > 0) { slider.innerHTML = sliderImages.map(img => `<div class="slide"><img src="${img.downloadURL}" alt="Slider Image"></div>`).join(''); initSlider(); } else { slider.innerHTML = `<div class="slide" style="display:flex;align-items:center;justify-content:center;"><h2>blue cart shopping</h2></div>`; document.querySelectorAll('.slider-nav').forEach(nav => nav.style.display = 'none'); } };
+        let currentSlide = 0; let slideInterval; const initSlider = () => { const slides = document.querySelectorAll('#home .slide'); if (slides.length <= 1) return; const slider = document.querySelector('#home .slider'); const next = () => { currentSlide = (currentSlide + 1) % slides.length; slider.style.transform = `translateX(-${currentSlide * 100}%)`; }; document.querySelector('.next-slide').addEventListener('click', next); document.querySelector('.prev-slide').addEventListener('click', () => { currentSlide = (currentSlide - 1 + slides.length) % slides.length; slider.style.transform = `translateX(-${currentSlide * 100}%)`; }); slideInterval = setInterval(next, 3000); };
+        const renderCategories = (products) => { const container = document.querySelector('.categories'); if (!container) return; const categoryInfo = products.reduce((acc, p) => { if (p.category && !acc[p.category]) acc[p.category] = getProductImage(p); return acc; }, {}); const toRender = [{ name: 'All', image: 'https://img.icons8.com/ios-filled/100/CCCCCC/check-all.png' }, ...Object.entries(categoryInfo).map(([name, image]) => ({ name, image }))]; container.innerHTML = toRender.map(cat => `<div class="category-bubble" data-category="${cat.name}"><img src="${cat.image}" alt="${cat.name}"><span>${cat.name}</span></div>`).join(''); container.querySelector('.category-bubble')?.classList.add('active'); container.addEventListener('click', e => { const bubble = e.target.closest('.category-bubble'); if (bubble) { container.querySelectorAll('.category-bubble').forEach(b => b.classList.remove('active')); bubble.classList.add('active'); filterProducts(bubble.dataset.category); } }); };
+        const filterProducts = (category) => { const filtered = category === 'All' ? allProducts : allProducts.filter(p => p.category === category); renderProducts(filtered, 'product-grid'); };
+        const attachFirebaseListeners = () => { if (userCartRef) onValue(userCartRef, s => updateCartUI(s.val() || {})); };
+        const updateCartUI = (cart) => { /* നിങ്ങളുടെ ആവശ്യത്തിനനുസരിച്ച് പൂർത്തിയാക്കാം */ };
+        const openModal = (modal) => modal.classList.add('active');
+        const closeModal = (modal) => modal.classList.remove('active');
+        modals.forEach(modal => modal.addEventListener('click', e => { if (e.target === modal || e.target.classList.contains('close-btn')) closeModal(modal); }));
+
+        document.body.addEventListener('click', e => {
+            if (e.target.closest('.product-card')) { openProductDetailModal(e.target.closest('.product-card').dataset.productId); }
+            if (e.target.id === 'modal-order-for-customer-btn') {
+                const productId = e.target.dataset.productId;
+                const customerPrice = parseFloat(document.getElementById('reseller-customer-price').value);
+                const product = allProducts.find(p => p.id === productId);
+                if (!customerPrice || customerPrice <= product.price) { alert(`Please enter a selling price greater than the product price (₹${product.price}).`); return; }
+                const color = document.getElementById('modal-color-select')?.value || null;
+                const size = document.getElementById('modal-size-select')?.value || null;
+                const orderDetails = { product, customerPrice, color, size };
+                closeModal(document.getElementById('product-detail-modal'));
+                openResellerOrderModal(orderDetails);
+            }
+            if (e.target.closest('#modal-request-photo-btn')) { handleRequestPhotoViaWhatsApp(e.target.closest('#modal-request-photo-btn').dataset.productId); }
+        });
+
+        const openProductDetailModal = (productId) => {
+            const product = allProducts.find(p => p.id === productId); if (!product) return;
+            const content = document.getElementById('product-detail-content');
+
+            const colors = (product.colors && product.colors.length > 0) ? `<select id="modal-color-select" style="margin-top: 10px;"><option value="">Select Color</option>${product.colors.map(c => `<option value="${c}">${c}</option>`).join('')}</select>` : '';
+            const sizes = (product.sizes && product.sizes.length > 0) ? `<select id="modal-size-select" style="margin-top: 10px;"><option value="">Select Size</option>${product.sizes.map(s => `<option value="${s}">${s}</option>`).join('')}</select>` : '';
+            const optionsHtml = `${sizes}${colors}`;
+
+            const resellerFields = isCurrentUserAReseller ? `<hr><label for="reseller-customer-price"><strong>Your Selling Price (₹):</strong></label><input type="number" id="reseller-customer-price" placeholder="e.g., ${product.price + 100}" min="${product.price + 1}"><div style="display:flex; gap: 10px; margin-top: 10px;"><button class="btn" style="flex:1; background-color: var(--success-color);" id="modal-order-for-customer-btn" data-product-id="${product.id}">Order for Customer</button><button class="btn btn-whatsapp" style="flex:1;" id="modal-request-photo-btn" data-product-id="${product.id}"><i class="fab fa-whatsapp"></i> Get Photo</button></div>` : '';
+            
+            content.innerHTML = `
+                <div class="product-detail-layout">
+                    <div>
+                        <img src="${getProductImage(product)}" alt="${product.name}">
+                    </div>
+                    <div>
+                        <h3>${product.name}</h3>
+                        <div class="price-container">
+                           <span class="main-price">₹${parseFloat(product.price).toFixed(2)}</span>
+                        </div>
+                        <div>
+                            <div class="rating">⭐ ${product.rating || '4.5'}</div>
+                            <div class="sold-count">🛒 ${(product.soldCount || 0).toLocaleString('en-IN')} പേർ വാങ്ങി</div>
+                        </div>
+                        <p style="margin: 15px 0;">${product.description || 'ഉയർന്ന നിലവാരമുള്ള മെറ്റീരിയലുകൾ.'}</p>
+                        ${optionsHtml}
+                        <button class="btn" style="width:100%; margin-top: 15px;" id="modal-add-to-cart-btn" data-product-id="${product.id}">കാർട്ടിലേക്ക്</button>
+                        ${resellerFields}
+                    </div>
+                </div>`;
+            
+            openModal(document.getElementById('product-detail-modal'));
+        };
+
+        const handleRequestPhotoViaWhatsApp = (productId) => { const product = allProducts.find(p => p.id === productId); if (!product) return; const message = `Hello, I'm a reseller.\n\nPlease send me the photos for the following product:\n\n*Product Name:* ${product.name}\n*Product ID:* ${product.id}`; const encodedMessage = encodeURIComponent(message); const whatsappUrl = `https://wa.me/${ADMIN_WHATSAPP_NUMBER}?text=${encodedMessage}`; window.open(whatsappUrl, '_blank'); };
+        const openResellerOrderModal = (orderDetails) => { const { product, customerPrice } = orderDetails; const actualPrice = parseFloat(product.price); const margin = customerPrice - actualPrice; document.getElementById('ro-customer-price').textContent = `₹${customerPrice.toFixed(2)}`; document.getElementById('ro-actual-price').textContent = `₹${actualPrice.toFixed(2)}`; document.getElementById('ro-margin-price').textContent = `₹${margin.toFixed(2)}`; document.getElementById('reseller-payment-amount').textContent = actualPrice.toFixed(2); const paymentInfoDiv = document.getElementById('ro-payment-info'); const placeOrderBtn = document.getElementById('place-reseller-order-btn'); document.querySelectorAll('#reseller-order-form input[name="payment-method"]').forEach(radio => { radio.onchange = (e) => { if (e.target.value === 'COD') { paymentInfoDiv.style.display = 'none'; placeOrderBtn.innerHTML = `<i class="fas fa-check-circle"></i> Place COD Order`; } else { paymentInfoDiv.style.display = 'block'; placeOrderBtn.innerHTML = `<i class="fas fa-check-circle"></i> I Have Paid, Place Order`; } } }); document.querySelector('#reseller-order-form input[value="UPI"]').checked = true; paymentInfoDiv.style.display = 'block'; placeOrderBtn.innerHTML = `<i class="fas fa-check-circle"></i> I Have Paid, Place Order`; document.getElementById('reseller-upi-payment-btn').onclick = () => { const upiLink = `upi://pay?pa=bmfurniture@ibl&pn=blue%20cart%20shopping&am=${actualPrice.toFixed(2)}&cu=INR`; window.location.href = upiLink; }; document.getElementById('reseller-order-form').onsubmit = async (e) => { e.preventDefault(); await placeResellerOrder(orderDetails); }; openModal(document.getElementById('reseller-order-modal')); };
+        const placeResellerOrder = async (orderDetails) => { if (!currentUser) return; const { product, customerPrice, size, color } = orderDetails; const form = document.getElementById('reseller-order-form'); if (!form.checkValidity()) { form.reportValidity(); return; } const selectedPaymentMethod = document.querySelector('#reseller-order-form input[name="payment-method"]:checked').value; const orderStatus = selectedPaymentMethod === 'UPI' ? 'Payment Verification' : 'Confirmed'; const actualPrice = parseFloat(product.price); const margin = customerPrice - actualPrice; const shippingDetails = { shippingName: document.getElementById('customer-shipping-name').value, shippingAddress: document.getElementById('customer-shipping-address').value, shippingPhone: document.getElementById('customer-shipping-phone').value, shippingPincode: document.getElementById('customer-shipping-pincode').value, shippingState: document.getElementById('customer-shipping-state').value, }; const newOrderRef = push(ref(db, `orders/${currentUser.uid}`)); const orderData = { isResellerOrder: true, resellerId: currentUser.uid, orderId: newOrderRef.key, date: Date.now(), userEmail: currentUser.email, items: [{ productId: product.id, name: product.name, quantity: 1, price: actualPrice, imageUrl: getProductImage(product), size: size || 'N/A', color: color || 'N/A' }], totalAmount: actualPrice, customerPrice: customerPrice, resellerMargin: margin, paymentMethod: selectedPaymentMethod, status: orderStatus, ...shippingDetails }; try { await set(newOrderRef, orderData); closeModal(document.getElementById('reseller-order-modal')); form.reset(); alert("Thank you! Your customer's order has been placed successfully."); location.hash = '#orders'; } catch (error) { console.error("Reseller Order error:", error); alert("Failed to place the order. Please try again."); } };
+
+    </script>
+</body>
+</html>
